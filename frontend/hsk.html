@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HSK 冲刺复习</title>
+  <link rel="stylesheet" href="/assets/style.css?v=15">
+  <style>
+    :root { --lv: #d9772e; --lv-d: #a85416; --lv-l: #fdf1e3; --lv-bg: #fff8f0; }
+    body { height: auto; min-height: 100vh; }
+    body.lv5 { --lv: #5b5bd6; --lv-d: #3f3fa8; --lv-l: #ececfb; --lv-bg: #f7f7fe; }
+
+    .hero-card { background: linear-gradient(135deg, var(--lv), var(--lv-d)); color: #fff;
+      border-radius: 20px; padding: 18px 18px 16px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+    .hero-top { display: flex; align-items: flex-start; gap: 10px; }
+    .hero-badge { background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35);
+      border-radius: 999px; padding: 3px 10px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; flex: none; }
+    .hero-card h1 { font-size: 1.35rem; margin: 6px 0 2px; color: #fff; }
+    .hero-card .sub { font-size: .82rem; opacity: .92; line-height: 1.5; }
+    .hero-meta { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .hero-meta span { background: rgba(255,255,255,.16); border-radius: 999px; padding: 4px 10px; font-size: .72rem; }
+    .hero-progress { margin-top: 12px; }
+    .hero-progress .bar { height: 7px; background: rgba(255,255,255,.25); border-radius: 99px; overflow: hidden; }
+    .hero-progress .bar i { display: block; height: 100%; width: 0; background: #fff; border-radius: 99px; transition: width .3s; }
+    .hero-progress .txt { display: flex; justify-content: space-between; font-size: .7rem; margin-top: 5px; opacity: .92; }
+    .level-switch { display: flex; gap: 8px; margin-bottom: 14px; }
+    .level-switch a { flex: 1; text-align: center; padding: 9px 10px; border-radius: 12px; background: #fff;
+      border: 1px solid var(--c-line-2); font-size: .85rem; font-weight: 700; color: var(--c-muted); text-decoration: none; }
+    .level-switch a.on { background: var(--lv); border-color: var(--lv); color: #fff; }
+
+    .tabs { position: sticky; top: 52px; z-index: 30; background: rgba(244,248,246,.92);
+      backdrop-filter: blur(10px); padding-top: 6px; }
+    .tabs .tab { padding: 8px 13px; font-size: .8rem; min-height: 38px; }
+    .sec-title { font-size: .95rem; font-weight: 800; margin: 4px 0 10px; color: var(--c-text); display: flex; align-items: center; gap: 6px; }
+    .sec-title::before { content: ""; width: 4px; height: 16px; border-radius: 3px; background: var(--lv); flex: none; }
+
+    .plan-card { background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: var(--sh-1); margin-bottom: 10px; }
+    .plan-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .plan-day { width: 42px; height: 42px; border-radius: 12px; background: var(--lv-l); color: var(--lv-d);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; }
+    .plan-day b { font-size: .95rem; line-height: 1; }
+    .plan-day span { font-size: .58rem; }
+    .plan-head .pt { flex: 1; min-width: 0; font-weight: 700; font-size: .92rem; }
+    .plan-head .time { flex: none; font-size: .68rem; color: var(--lv-d); background: var(--lv-l); padding: 3px 8px; border-radius: 999px; }
+    .plan-item { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: .85rem; line-height: 1.55; color: var(--c-text-2); }
+    .plan-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--lv); flex: none; }
+    .plan-item.done span { text-decoration: line-through; color: var(--c-muted); }
+
+    .fact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .fact { background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: var(--sh-1); }
+    .fact .k { font-size: .66rem; color: var(--c-muted); }
+    .fact .v { font-size: .8rem; font-weight: 700; line-height: 1.4; margin-top: 2px; }
+    .part-row { display: flex; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--c-line); font-size: .82rem; line-height: 1.55; }
+    .part-row:last-child { border-bottom: none; }
+    .part-row b { color: var(--lv-d); flex: none; }
+
+    .vocab-toolbar { background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: var(--sh-1); margin-bottom: 10px; }
+    .vocab-search { display: flex; gap: 8px; }
+    .vocab-search input { flex: 1; min-width: 0; border: 1px solid var(--c-line-2); border-radius: 10px;
+      padding: 9px 12px; font-size: .9rem; font-family: inherit; outline: none; background: #fbfdfc; }
+    .vocab-search input:focus { border-color: var(--lv); }
+    .vf-chips { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; }
+    .vf-chips::-webkit-scrollbar { display: none; }
+    .vf-chip { flex: 0 0 auto; border: 1px solid var(--c-line-2); background: #fff; color: var(--c-text-2);
+      border-radius: 999px; padding: 5px 11px; font-size: .72rem; font-family: inherit; cursor: pointer; }
+    .vf-chip.on { background: var(--lv); border-color: var(--lv); color: #fff; font-weight: 700; }
+    .vf-count { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: .72rem; color: var(--c-muted); }
+    .flash-btn { border: none; background: var(--lv-l); color: var(--lv-d); border-radius: 999px;
+      padding: 6px 12px; font-size: .75rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .mini-bar { height: 5px; background: var(--c-line); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .mini-bar i { display: block; height: 100%; background: var(--lv); border-radius: 99px; transition: width .25s; }
+
+    .vocab-card { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: var(--sh-1);
+      margin-bottom: 8px; border-left: 3px solid transparent; transition: background .2s, border-color .2s; }
+    .vocab-card.done { background: #f7fbf9; border-left-color: #2e9e6f; }
+    .vc-top { display: flex; align-items: flex-start; gap: 8px; }
+    .vc-word { flex: 1; min-width: 0; }
+    .vc-zh { font-size: 1.28rem; font-weight: 800; font-family: "Noto Sans SC", sans-serif; line-height: 1.25; }
+    .vc-py { color: var(--c-pinyin); font-size: .78rem; margin-left: 7px; font-weight: 600; }
+    .vc-mark { flex: none; border: 1px solid var(--c-line-2); background: #fff; color: var(--c-muted);
+      border-radius: 999px; padding: 5px 10px; font-size: .7rem; font-family: inherit; cursor: pointer; }
+    .vc-mark.on { background: #2e9e6f; border-color: #2e9e6f; color: #fff; }
+    .vc-th { font-size: .88rem; color: var(--c-text-2); margin-top: 3px; line-height: 1.5; }
+    .vc-ex-btn { border: none; background: none; color: var(--lv-d); font-size: .72rem; padding: 4px 0 0;
+      font-family: inherit; cursor: pointer; }
+    .vc-ex { margin-top: 6px; padding: 8px 10px; background: var(--lv-bg); border-radius: 8px; display: none; }
+    .vc-ex .zh { font-family: "Noto Sans SC", sans-serif; font-size: .88rem; line-height: 1.6; }
+    .vc-ex .th { font-size: .76rem; color: var(--c-muted); line-height: 1.5; margin-top: 3px; }
+
+    .empty { text-align: center; color: var(--c-muted); font-size: .85rem; padding: 24px 0; }
+
+    .gram-card { background: #fff; border-radius: 14px; padding: 14px 15px; box-shadow: var(--sh-1); margin-bottom: 10px; }
+    .gram-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gram-head .pt { font-weight: 800; font-size: .95rem; font-family: "Noto Sans SC", sans-serif; }
+    .gram-form { margin-top: 7px; background: var(--lv-l); color: var(--lv-d); border-radius: 8px;
+      padding: 6px 10px; font-size: .78rem; font-family: "Noto Sans SC", sans-serif; line-height: 1.5; }
+    .gram-ex { margin-top: 8px; font-family: "Noto Sans SC", sans-serif; font-size: .9rem; line-height: 1.65; }
+    .gram-ext { font-size: .76rem; color: var(--c-muted); line-height: 1.5; margin-top: 2px; }
+    .gram-note { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--c-line);
+      font-size: .76rem; color: var(--c-text-2); line-height: 1.6; }
+
+    .pat-row { background: #fff; border-radius: 12px; padding: 11px 13px; box-shadow: var(--sh-1); margin-bottom: 7px; }
+    .pat-row .p { font-weight: 800; font-family: "Noto Sans SC", sans-serif; font-size: .9rem; }
+    .pat-row .th { font-size: .74rem; color: var(--lv-d); margin-top: 1px; }
+    .pat-row .ex { font-family: "Noto Sans SC", sans-serif; font-size: .82rem; margin-top: 5px; line-height: 1.55; }
+    .pat-row .ext { font-size: .72rem; color: var(--c-muted); margin-top: 2px; }
+
+    .tip-list { background: #fff; border-radius: 14px; padding: 12px 15px; box-shadow: var(--sh-1); margin-bottom: 10px; }
+    .tip { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--c-line); font-size: .84rem; line-height: 1.55; }
+    .tip:last-child { border-bottom: none; }
+    .tip .no { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--lv-l); color: var(--lv-d);
+      font-size: .68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+    .tip .th { display: block; color: var(--c-muted); font-size: .72rem; margin-top: 1px; }
+
+    .conf-card { background: #fff; border-radius: 13px; padding: 12px 14px; box-shadow: var(--sh-1); margin-bottom: 8px; }
+    .conf-head { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: .9rem; font-family: "Noto Sans SC", sans-serif; }
+    .conf-head .vs { color: var(--lv); font-size: .72rem; }
+    .conf-rule { margin-top: 6px; font-size: .8rem; color: var(--c-text-2); line-height: 1.6; }
+    .conf-ex { margin-top: 6px; background: var(--lv-bg); border-radius: 8px; padding: 6px 9px;
+      font-family: "Noto Sans SC", sans-serif; font-size: .8rem; line-height: 1.55; }
+
+    .w-card { background: #fff; border-radius: 14px; padding: 14px 15px; box-shadow: var(--sh-1); margin-bottom: 10px; }
+    .w-card h3 { font-size: .93rem; margin: 0 0 8px; color: var(--lv-d); }
+    .q-item { padding: 8px 0; border-bottom: 1px dashed var(--c-line); }
+    .q-item:last-child { border-bottom: none; }
+    .q-text { font-family: "Noto Sans SC", sans-serif; font-size: .86rem; line-height: 1.6; }
+    .q-toggle { margin-top: 6px; border: none; background: var(--lv-l); color: var(--lv-d); border-radius: 999px;
+      padding: 4px 11px; font-size: .7rem; font-family: inherit; cursor: pointer; }
+    .q-ans { display: none; margin-top: 7px; background: #f7fbf9; border-radius: 8px; padding: 8px 10px; }
+    .q-ans .a { font-family: "Noto Sans SC", sans-serif; font-size: .85rem; color: #1f6d4e; font-weight: 700; }
+    .q-ans .n { font-size: .72rem; color: var(--c-muted); margin-top: 2px; }
+    .sample { margin-top: 8px; padding: 10px 12px; background: var(--lv-bg); border-radius: 10px; }
+    .sample .st { font-size: .75rem; font-weight: 700; color: var(--lv-d); }
+    .sample .zh { font-family: "Noto Sans SC", sans-serif; font-size: .86rem; line-height: 1.7; margin-top: 4px; }
+    .sample .th { font-size: .74rem; color: var(--c-muted); line-height: 1.55; margin-top: 4px; }
+    .sample .note { font-size: .7rem; }
+    .phrase-chip { display: inline-block; background: var(--lv-l); color: var(--lv-d); border-radius: 999px;
+      padding: 5px 10px; font-size: .76rem; margin: 3px 3px 0 0; }
+    .seq-row { font-family: "Noto Sans SC", sans-serif; font-size: .82rem; line-height: 1.9; }
+    .seq-ans { margin-top: 6px; font-weight: 800; color: var(--lv-d); font-size: .8rem; }
+
+    .flash-mask { position: fixed; inset: 0; z-index: 1000; background: rgba(20,35,30,.55);
+      display: none; align-items: center; justify-content: center; padding: 18px; }
+    .flash-mask.show { display: flex; }
+    .flash-panel { width: 100%; max-width: 420px; background: #fff; border-radius: 20px; padding: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+    .flash-top { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; color: var(--c-muted); }
+    .flash-close { border: none; background: var(--c-line); color: var(--c-text-2); width: 30px; height: 30px;
+      border-radius: 50%; font-size: 1rem; cursor: pointer; }
+    .flash-card { margin: 14px 0; padding: 22px 14px; border-radius: 16px; background: var(--lv-bg);
+      text-align: center; cursor: pointer; min-height: 180px; display: flex; flex-direction: column; justify-content: center; }
+    .flash-card .fz { font-size: 2.1rem; font-weight: 800; font-family: "Noto Sans SC", sans-serif; line-height: 1.3; }
+    .flash-card .hint { color: var(--c-muted); font-size: .76rem; margin-top: 8px; }
+    .flash-card .fpy { color: var(--c-pinyin); font-size: .95rem; margin-top: 6px; font-weight: 600; }
+    .flash-card .fth { font-size: .95rem; margin-top: 4px; color: var(--c-text-2); }
+    .flash-card .fex { font-size: .82rem; margin-top: 10px; font-family: "Noto Sans SC", sans-serif; line-height: 1.55; }
+    .flash-card .fext { font-size: .72rem; color: var(--c-muted); margin-top: 3px; }
+    .flash-actions { display: flex; gap: 8px; }
+    .flash-actions button { flex: 1; border: none; border-radius: 12px; padding: 12px 8px; font-family: inherit;
+      font-size: .85rem; font-weight: 700; cursor: pointer; }
+    .fa-no { background: var(--c-line); color: var(--c-text-2); }
+    .fa-yes { background: #2e9e6f; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a class="back" href="home.html">← 返回</a>
+    <h1 id="h-title">HSK 冲刺复习</h1>
+    <div style="width:40px"></div>
+  </div>
+  <div id="app" class="app-wrap"></div>
+
+  <div class="flash-mask" id="flash-mask">
+    <div class="flash-panel">
+      <div class="flash-top">
+        <span id="flash-count">闪卡</span>
+        <button class="flash-close" id="flash-close">✕</button>
+      </div>
+      <div class="flash-card" id="flash-card"></div>
+      <div class="flash-actions">
+        <button class="fa-no" id="flash-again">再看一遍</button>
+        <button class="fa-yes" id="flash-yes">✅ 记住了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/app.js?v=12"></script>
+  <script src="/assets/hsk4-data.js?v=1"></script>
+  <script src="/assets/hsk5-data.js?v=1"></script>
+  <script>
+    const LEVEL = new URLSearchParams(location.search).get("level") === "5" ? "5" : "4";
+    const DATA = (window.HSK_DATA || {})[LEVEL];
+    const STORE_MASTER = "hsk" + LEVEL + "_mastered";
+    const STORE_PLAN = "hsk" + LEVEL + "_plan";
+    const VOCAB = [];
+    let tab = "plan";
+    let vTheme = -1;
+    let vStatus = "all";
+    let vQuery = "";
+    let flashList = [];
+    let flashIdx = 0;
+
+    if (DATA) {
+      DATA.vocab.forEach((g, gi) => g.words.forEach(w => VOCAB.push(Object.assign({}, w, { themeName: g.theme, themeTh: g.th, gi: gi }))));
+    }
+
+    if (!App.requireLogin()) { /* redirected */ } else { init(); }
+
+    function init() {
+      if (!DATA) {
+        document.getElementById("app").innerHTML = '<div class="card muted">数据加载失败，请刷新页面</div>';
+        return;
+      }
+      if (LEVEL === "5") document.body.classList.add("lv5");
+      document.title = DATA.title;
+      document.getElementById("h-title").textContent = DATA.title;
+      render();
+    }
+
+    function mastered() {
+      try { return new Set(JSON.parse(localStorage.getItem(STORE_MASTER) || "[]")); }
+      catch (e) { return new Set(); }
+    }
+    function saveMastered(set) { localStorage.setItem(STORE_MASTER, JSON.stringify(Array.from(set))); }
+    function planState() {
+      try { return JSON.parse(localStorage.getItem(STORE_PLAN) || "{}"); }
+      catch (e) { return {}; }
+    }
+    function savePlan(obj) { localStorage.setItem(STORE_PLAN, JSON.stringify(obj)); }
+
+    function render() {
+      const app = document.getElementById("app");
+      const m = mastered();
+      const pct = VOCAB.length ? Math.round(m.size / VOCAB.length * 100) : 0;
+      const tabs = [
+        ["plan", "📅 计划"], ["vocab", "📖 高频词"], ["grammar", "🧩 语法"],
+        ["patterns", "💬 句型"], ["skills", "🎧 听读"], ["writing", "✍️ 书写"],
+        ["conf", "⚠️ 易混"]
+      ];
+      app.innerHTML = `
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-badge">HSK ${LEVEL}</span>
+            <div style="flex:1;min-width:0"></div>
+            <span class="hero-badge">${DATA.hero.days} 天冲刺</span>
+          </div>
+          <h1>${App.escapeHtml(DATA.title)}</h1>
+          <div class="sub">${App.escapeHtml(DATA.subtitle)}</div>
+          <div class="hero-meta">
+            <span>⏱ ${App.escapeHtml(DATA.hero.daily)}</span>
+            <span>📚 ${VOCAB.length} 个高频词</span>
+            <span>🧩 ${DATA.grammar.length} 个语法点</span>
+          </div>
+          <div class="hero-progress">
+            <div class="bar"><i id="hero-bar" style="width:${pct}%"></i></div>
+            <div class="txt"><span>已掌握 ${m.size} / ${VOCAB.length} 词</span><span id="hero-pct">${pct}%</span></div>
+          </div>
+        </div>
+
+        <div class="level-switch">
+          <a class="${LEVEL === "4" ? "on" : ""}" href="hsk.html?level=4">HSK 4</a>
+          <a class="${LEVEL === "5" ? "on" : ""}" href="hsk.html?level=5">HSK 5</a>
+        </div>
+
+        <div class="tabs">
+          ${tabs.map(t => `<button class="tab ${tab === t[0] ? "active" : ""}" data-t="${t[0]}">${t[1]}</button>`).join("")}
+        </div>
+        <div id="body"></div>`;
+
+      app.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+        tab = b.dataset.t;
+        render();
+        window.scrollTo({ top: 0 });
+      });
+
+      const body = document.getElementById("body");
+      if (tab === "plan") body.innerHTML = renderPlan();
+      else if (tab === "vocab") { body.innerHTML = renderVocabShell(); return bindVocab(); }
+      else if (tab === "grammar") body.innerHTML = renderGrammar();
+      else if (tab === "patterns") body.innerHTML = renderPatterns();
+      else if (tab === "skills") body.innerHTML = renderSkills();
+      else if (tab === "writing") body.innerHTML = renderWriting();
+      else body.innerHTML = renderConf();
+
+      bindCommon(body);
+    }
+
+    function bindCommon(body) {
+      body.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => {
+        const el = document.getElementById(b.dataset.toggle);
+        const show = el.style.display !== "block";
+        el.style.display = show ? "block" : "none";
+        b.textContent = show ? "收起答案" : b.dataset.label || "看答案";
+      });
+    }
+
+    /* ---------------- 计划 ---------------- */
+    function renderPlan() {
+      const ps = planState();
+      const plan = DATA.plan.map((d, di) => {
+        const items = d.items.map((it, ii) => {
+          const key = "d" + di + "-" + ii;
+          const done = !!ps[key];
+          return `<label class="plan-item ${done ? "done" : ""}" data-key="${key}">
+            <input type="checkbox" ${done ? "checked" : ""}>
+            <span>${App.escapeHtml(it)}</span>
+          </label>`;
+        }).join("");
+        return `<div class="plan-card">
+          <div class="plan-head">
+            <div class="plan-day"><b>${d.day}</b><span>DAY</span></div>
+            <div class="pt">${App.escapeHtml(d.title)}</div>
+            <span class="time">${App.escapeHtml(d.time)}</span>
+          </div>
+          ${items}
+        </div>`;
+      }).join("");
+
+      const facts = DATA.exam.facts.map(f => `<div class="fact"><div class="k">${App.escapeHtml(f.k)}</div><div class="v">${App.escapeHtml(f.v)}</div></div>`).join("");
+      const parts = DATA.exam.parts.map(p => `<div class="part-row"><b>${App.escapeHtml(p.name)}</b><span>${App.escapeHtml(p.detail)}</span></div>`).join("");
+      const tips = DATA.examTips.map((t, i) => `<div class="tip"><span class="no">${i + 1}</span><span>${App.escapeHtml(t)}</span></div>`).join("");
+
+      setTimeout(() => {
+        document.querySelectorAll(".plan-item input").forEach(inp => {
+          inp.onchange = () => {
+            const label = inp.closest(".plan-item");
+            const key = label.dataset.key;
+            const st = planState();
+            if (inp.checked) st[key] = 1; else delete st[key];
+            savePlan(st);
+            label.classList.toggle("done", inp.checked);
+          };
+        });
+      }, 0);
+
+      return `<div class="sec-title">考试结构</div>
+        <div class="fact-grid">${facts}</div>
+        <div class="plan-card" style="margin-bottom:14px">${parts}</div>
+        <div class="sec-title">5 天计划（每天打勾）</div>${plan}
+        <div class="sec-title">考前必看</div>
+        <div class="tip-list">${tips}</div>`;
+    }
+
+    /* ---------------- 词汇 ---------------- */
+    function renderVocabShell() {
+      const m = mastered();
+      const pct = VOCAB.length ? Math.round(m.size / VOCAB.length * 100) : 0;
+      const chips = [`<button class="vf-chip ${vTheme === -1 ? "on" : ""}" data-th="-1">全部</button>`]
+        .concat(DATA.vocab.map((g, i) => `<button class="vf-chip ${vTheme === i ? "on" : ""}" data-th="${i}">${App.escapeHtml(g.theme)}</button>`)).join("");
+      const status = [["all", "全部"], ["new", "未掌握"], ["done", "已掌握"]]
+        .map(s => `<button class="vf-chip ${vStatus === s[0] ? "on" : ""}" data-st="${s[0]}">${s[1]}</button>`).join("");
+      return `<div class="vocab-toolbar">
+          <div class="vocab-search">
+            <input id="v-search" placeholder="搜汉字 / 拼音 / 泰语…" value="${App.escapeHtml(vQuery)}">
+            <button class="flash-btn" id="v-flash">🎴 闪卡</button>
+          </div>
+          <div class="vf-chips" id="v-themes">${chips}</div>
+          <div class="vf-chips" id="v-status">${status}</div>
+          <div class="vf-count"><span id="v-count"></span><span>${m.size} / ${VOCAB.length} 已掌握</span></div>
+          <div class="mini-bar"><i id="v-bar" style="width:${pct}%"></i></div>
+        </div>
+        <div id="v-list"></div>`;
+    }
+
+    function filteredVocab() {
+      const m = mastered();
+      const q = vQuery.trim().toLowerCase();
+      return VOCAB.filter(w => {
+        if (vTheme !== -1 && w.gi !== vTheme) return false;
+        if (vStatus === "new" && m.has(w.w)) return false;
+        if (vStatus === "done" && !m.has(w.w)) return false;
+        if (q) {
+          const hay = (w.w + " " + w.p + " " + w.t + " " + w.ex).toLowerCase();
+          if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+      });
+    }
+
+    function bindVocab() {
+      const list = document.getElementById("v-list");
+      const count = document.getElementById("v-count");
+
+      const draw = () => {
+        const rows = filteredVocab();
+        if (count) count.textContent = `${rows.length} 个词`;
+        if (!rows.length) {
+          list.innerHTML = '<div class="empty">没有符合条件的词，换个筛选试试</div>';
+          return;
+        }
+        list.innerHTML = rows.map(w => {
+          const done = mastered().has(w.w);
+          return `<div class="vocab-card ${done ? "done" : ""}" data-w="${App.escapeHtml(w.w)}">
+            <div class="vc-top">
+              <div class="vc-word"><span class="vc-zh">${App.escapeHtml(w.w)}</span><span class="vc-py">${App.escapeHtml(w.p)}</span></div>
+              <button class="vc-mark ${done ? "on" : ""}">${done ? "✅ 已记住" : "记住了"}</button>
+            </div>
+            <div class="vc-th">${App.escapeHtml(w.t)}</div>
+            <button class="vc-ex-btn" data-ex="ex-${App.escapeHtml(w.w)}">看例句 ▾</button>
+            <div class="vc-ex" id="ex-${App.escapeHtml(w.w)}">
+              <div class="zh">${App.escapeHtml(w.ex)}</div>
+              <div class="th">${App.escapeHtml(w.ext)}</div>
+            </div>
+          </div>`;
+        }).join("");
+
+        list.querySelectorAll(".vc-mark").forEach(btn => {
+          btn.onclick = () => {
+            const card = btn.closest(".vocab-card");
+            const word = card.dataset.w;
+            const m = mastered();
+            if (m.has(word)) m.delete(word); else m.add(word);
+            saveMastered(m);
+            const now = m.has(word);
+            card.classList.toggle("done", now);
+            btn.classList.toggle("on", now);
+            btn.textContent = now ? "✅ 已记住" : "记住了";
+            const pct = VOCAB.length ? Math.round(m.size / VOCAB.length * 100) : 0;
+            const hb = document.getElementById("hero-bar");
+            const hp = document.getElementById("hero-pct");
+            const vb = document.getElementById("v-bar");
+            if (hb) hb.style.width = pct + "%";
+            if (hp) hp.textContent = pct + "%";
+            if (vb) vb.style.width = pct + "%";
+          };
+        });
+        list.querySelectorAll(".vc-ex-btn").forEach(btn => {
+          btn.onclick = () => {
+            const el = document.getElementById(btn.dataset.ex);
+            const show = el.style.display !== "block";
+            el.style.display = show ? "block" : "none";
+            btn.textContent = show ? "收起例句 ▴" : "看例句 ▾";
+          };
+        });
+      };
+
+      const search = document.getElementById("v-search");
+      if (search) search.oninput = () => { vQuery = search.value; draw(); };
+
+      document.querySelectorAll("#v-themes .vf-chip").forEach(c => {
+        c.onclick = () => { vTheme = parseInt(c.dataset.th, 10); render(); };
+      });
+      document.querySelectorAll("#v-status .vf-chip").forEach(c => {
+        c.onclick = () => { vStatus = c.dataset.st; render(); };
+      });
+      document.getElementById("v-flash").onclick = openFlash;
+      draw();
+    }
+
+    /* ---------------- 闪卡 ---------------- */
+    function openFlash() {
+      const m = mastered();
+      let pool = VOCAB.filter(w => !m.has(w.w));
+      if (!pool.length) pool = VOCAB.slice();
+      flashList = shuffle(pool.slice());
+      flashIdx = 0;
+      document.getElementById("flash-mask").classList.add("show");
+      drawFlash();
+    }
+
+    function shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function drawFlash() {
+      const el = document.getElementById("flash-card");
+      const cnt = document.getElementById("flash-count");
+      if (!flashList.length) { closeFlash(); return; }
+      const w = flashList[flashIdx];
+      cnt.textContent = `闪卡 ${flashIdx + 1} / ${flashList.length}`;
+      el.dataset.revealed = "0";
+      el.innerHTML = `<div class="fz">${App.escapeHtml(w.w)}</div><div class="hint">点击卡片显示拼音和泰语</div>`;
+      el.onclick = () => {
+        if (el.dataset.revealed === "1") return;
+        el.dataset.revealed = "1";
+        el.innerHTML = `<div class="fz">${App.escapeHtml(w.w)}</div>
+          <div class="fpy">${App.escapeHtml(w.p)}</div>
+          <div class="fth">${App.escapeHtml(w.t)}</div>
+          <div class="fex">${App.escapeHtml(w.ex)}</div>
+          <div class="fext">${App.escapeHtml(w.ext)}</div>`;
+      };
+    }
+
+    function flashNext(mark) {
+      if (mark) {
+        const w = flashList[flashIdx];
+        const m = mastered(); m.add(w.w); saveMastered(m);
+      }
+      flashIdx++;
+      if (flashIdx >= flashList.length) { closeFlash(); render(); return; }
+      drawFlash();
+    }
+
+    function closeFlash() {
+      document.getElementById("flash-mask").classList.remove("show");
+      render();
+    }
+
+    document.getElementById("flash-close").onclick = closeFlash;
+    document.getElementById("flash-again").onclick = () => flashNext(false);
+    document.getElementById("flash-yes").onclick = () => flashNext(true);
+    document.getElementById("flash-mask").onclick = (e) => {
+      if (e.target.id === "flash-mask") closeFlash();
+    };
+
+    /* ---------------- 语法 ---------------- */
+    function renderGrammar() {
+      const cards = DATA.grammar.map(g => `<div class="gram-card">
+        <div class="gram-head"><span class="pt">${App.escapeHtml(g.pt)}</span></div>
+        <div class="gram-form">${App.escapeHtml(g.form)}</div>
+        <div class="gram-ex">${App.escapeHtml(g.ex)}</div>
+        <div class="gram-ext">${App.escapeHtml(g.ext)}</div>
+        <div class="gram-note">💡 ${App.escapeHtml(g.note)}</div>
+      </div>`).join("");
+      return `<div class="sec-title">HSK ${LEVEL} 必考语法（${DATA.grammar.length} 点）</div>
+        <p class="muted" style="margin:0 0 10px;font-size:.8rem">先看公式，再读例句，最后自己造一句。考试只考这些核心结构。</p>${cards}`;
+    }
+
+    /* ---------------- 句型 ---------------- */
+    function renderPatterns() {
+      const rows = DATA.patterns.map(p => `<div class="pat-row">
+        <div class="p">${App.escapeHtml(p.zh)}</div>
+        <div class="th">${App.escapeHtml(p.th)}</div>
+        <div class="ex">${App.escapeHtml(p.ex)}</div>
+        <div class="ext">${App.escapeHtml(p.ext)}</div>
+      </div>`).join("");
+      return `<div class="sec-title">高频句型与固定搭配</div>
+        <p class="muted" style="margin:0 0 10px;font-size:.8rem">写作和口语都能直接用。背句型比背单词更快提分。</p>${rows}`;
+    }
+
+    /* ---------------- 听读 ---------------- */
+    function renderSkills() {
+      const block = (title, icon, arr) => `<div class="sec-title">${icon} ${title}</div>
+        <div class="tip-list">${arr.map((t, i) => `<div class="tip"><span class="no">${i + 1}</span><span>${App.escapeHtml(t.zh)}<span class="th">${App.escapeHtml(t.th)}</span></span></div>`).join("")}</div>`;
+      return block("听力技巧", "🎧", DATA.listening) + block("阅读技巧", "📖", DATA.reading);
+    }
+
+    /* ---------------- 书写 ---------------- */
+    function renderWriting() {
+      const w = DATA.writing;
+      let html = `<div class="sec-title">✍️ 书写部分</div>
+        <div class="w-card"><div style="font-size:.84rem;line-height:1.7">${App.escapeHtml(w.intro)}</div></div>`;
+
+      // 第一部分
+      html += `<div class="w-card"><h3>${App.escapeHtml(w.part1.title)}</h3>
+        <div class="muted" style="font-size:.78rem;line-height:1.6;margin-bottom:6px">${App.escapeHtml(w.part1.desc)}</div>`;
+      if (w.part1.items) {
+        html += w.part1.items.map((it, i) => `<div class="q-item">
+          <div class="q-text">${i + 1}. ${App.escapeHtml(it.q)}</div>
+          <button class="q-toggle" data-toggle="qa-${i}" data-label="看答案">看答案</button>
+          <div class="q-ans" id="qa-${i}"><div class="a">${App.escapeHtml(it.a)}</div><div class="n">${App.escapeHtml(it.note)}</div></div>
+        </div>`).join("");
+      }
+      if (w.part1.tips) {
+        html += `<div style="margin-top:6px">${w.part1.tips.map((t, i) => `<div class="tip"><span class="no">${i + 1}</span><span>${App.escapeHtml(t)}</span></div>`).join("")}</div>`;
+      }
+      if (w.part1.examples) {
+        html += w.part1.examples.map((ex, i) => `<div class="sample">
+          <div class="st">例 ${i + 1}</div>
+          <div class="seq-row">${ex.sentences.map((s, j) => `${j + 1}. ${App.escapeHtml(s)}`).join("<br>")}</div>
+          <div class="seq-ans">正确顺序：${App.escapeHtml(ex.answer)}</div>
+          <div class="th">${App.escapeHtml(ex.note)}</div>
+        </div>`).join("");
+      }
+      html += `</div>`;
+
+      // 第二部分
+      const templates = w.part2.templates || w.part2.template || [];
+      const tplHtml = templates.map(t => typeof t === "string"
+        ? `<div class="tip"><span>• ${App.escapeHtml(t)}</span></div>`
+        : `<div class="pat-row"><div class="p">${App.escapeHtml(t.name)}</div><div class="ex">${App.escapeHtml(t.zh)}</div><div class="ext">${App.escapeHtml(t.th)}</div></div>`).join("");
+      const samples = (w.part2.samples || []).map(s => `<div class="sample">
+        <div class="st">${App.escapeHtml(s.title)}</div>
+        <div class="zh">${App.escapeHtml(s.text)}</div>
+        <div class="th">${App.escapeHtml(s.th)}</div>
+        <div class="th" style="margin-top:5px">💡 ${App.escapeHtml(s.note)}</div>
+      </div>`).join("");
+      const phrases = (w.part2.phrases || []).map(p => `<span class="phrase-chip">${App.escapeHtml(p)}</span>`).join("");
+
+      html += `<div class="w-card"><h3>${App.escapeHtml(w.part2.title)}</h3>
+        <div class="muted" style="font-size:.78rem;line-height:1.6;margin-bottom:8px">${App.escapeHtml(w.part2.desc)}</div>
+        ${tplHtml}
+        ${samples}
+        ${phrases ? `<div style="margin-top:12px"><div style="font-size:.76rem;font-weight:700;color:var(--c-text-2);margin-bottom:4px">万能结尾句</div>${phrases}</div>` : ""}
+      </div>`;
+
+      if (w.tips) {
+        html += `<div class="w-card"><h3>书写小提醒</h3>${w.tips.map((t, i) => `<div class="tip"><span class="no">${i + 1}</span><span>${App.escapeHtml(t)}</span></div>`).join("")}</div>`;
+      }
+      return html;
+    }
+
+    /* ---------------- 易混 ---------------- */
+    function renderConf() {
+      const rows = DATA.confusables.map(c => `<div class="conf-card">
+        <div class="conf-head">${App.escapeHtml(c.a)} <span class="vs">vs</span> ${App.escapeHtml(c.b)}</div>
+        <div class="conf-rule">${App.escapeHtml(c.rule)}</div>
+        <div class="conf-ex">${App.escapeHtml(c.ex)}</div>
+      </div>`).join("");
+      return `<div class="sec-title">最容易混的词（考前必看）</div>
+        <p class="muted" style="margin:0 0 10px;font-size:.8rem">这些词每年都考。先记区别，再看例句。</p>${rows}`;
+    }
+  </script>
+</body>
+</html>

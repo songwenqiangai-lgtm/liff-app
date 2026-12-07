@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>课程学习 · บทเรียนของฉัน</title>
   <link rel="stylesheet" href="/assets/style.css?v=15">
+  <style>
+    .exam-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .exam-mini a { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px;
+      padding: 9px 11px; text-decoration: none; color: inherit; box-shadow: var(--sh-1); }
+    .exam-mini a:active { transform: scale(.97); }
+    .exam-mini .ei { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center;
+      justify-content: center; color: #fff; font-size: .95rem; flex: none; }
+    .exam-mini .h4 .ei { background: linear-gradient(135deg,#e08a3c,#c26a1c); }
+    .exam-mini .h5 .ei { background: linear-gradient(135deg,#6f6fe0,#4b4bb5); }
+    .exam-mini .et { font-size: .78rem; font-weight: 800; line-height: 1.3; font-family: "Noto Sans SC", sans-serif; }
+    .exam-mini .es { font-size: .6rem; color: var(--c-muted); line-height: 1.3; }
+  </style>
 </head>
 <body>
   <div id="app" class="loading-pulse">
@@ -42,7 +54,19 @@
           <a class="back" href="home.html">← หน้าหลัก</a>
           <h1>📚 บทเรียนของฉัน</h1>
         </div>
-        <div class="fit-body">${cards}</div>`;
+        <div class="fit-body">
+          <div class="exam-mini">
+            <a class="h4" href="hsk.html?level=4">
+              <span class="ei">🎯</span>
+              <span><span class="et">HSK 4 冲刺</span><br><span class="es">5 天复习 · ทบทวน 5 วัน</span></span>
+            </a>
+            <a class="h5" href="hsk.html?level=5">
+              <span class="ei">🚀</span>
+              <span><span class="et">HSK 5 冲刺</span><br><span class="es">5 天复习 · ทบทวน 5 วัน</span></span>
+            </a>
+          </div>
+          ${cards}
+        </div>`;
     }
 
     function renderNative(app, data) {
@@ -76,6 +100,16 @@
           <div style="width:40px"></div>
         </div>
         <div class="fit-body">
+          ${native ? "" : `<div class="exam-mini">
+            <a class="h4" href="hsk.html?level=4">
+              <span class="ei">🎯</span>
+              <span><span class="et">HSK 4 冲刺</span><br><span class="es">5 天复习 · ทบทวน 5 วัน</span></span>
+            </a>
+            <a class="h5" href="hsk.html?level=5">
+              <span class="ei">🚀</span>
+              <span><span class="et">HSK 5 冲刺</span><br><span class="es">5 天复习 · ทบทวน 5 วัน</span></span>
+            </a>
+          </div>`}
           ${cards ? `<div class="fit-grid">${cards}</div>` : '<p class="muted" style="text-align:center">还没有课程内容</p>'}
         </div>`;
     }
